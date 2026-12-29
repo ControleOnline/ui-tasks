@@ -4,7 +4,7 @@
  * `describe(item)` returns {side: 'left'|'right', kind: 'note'|'ai'|'msg'|'hidden', author}.
  */
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View} from 'react-native';
+import {ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Platform, Text, TouchableOpacity, View} from 'react-native';
 import Composer from './Composer';
 import MessageBubble from './MessageBubble';
 import useChatPalette from './useChatPalette';
@@ -31,6 +31,10 @@ export default function ConversationView({
   pendingKind = 'msg',
 }) {
   const palette = useChatPalette();
+  const rootRef = useRef(null);
+  const layoutHeight = useRef(0);
+  const keyboardTop = useRef(null);
+  const [keyboardPadding, setKeyboardPadding] = useState(0);
   const listRef = useRef(null);
   // Optimistic messages: shown at once (🕓), sent one by one in the background, removed when the
   // conversation reloads with them; a failed one stays (⚠) and is re-sent with a tap.
@@ -96,6 +100,36 @@ export default function ConversationView({
     return true;
   };
 
+  // Android edge-to-edge: the window no longer shrinks for the keyboard, so the view pads itself by what
+  // the keyboard covers. Measured with the keyboard open (the screen may still be sliding in on mount);
+  // where the window does shrink, nothing is covered and the padding is 0. measure() answers in screen
+  // units and the style is in layout units: they differ when the app scales its root (Manager shell).
+  const fitKeyboard = useCallback(event => {
+    if (event?.nativeEvent?.layout) layoutHeight.current = event.nativeEvent.layout.height;
+    if (keyboardTop.current === null) return;
+    rootRef.current?.measure?.((x, y, width, height, pageX, pageY) => {
+      if (keyboardTop.current === null || !(height > 0) || !Number.isFinite(pageY)) return;
+      const covered = Math.max(0, pageY + height - keyboardTop.current);
+      setKeyboardPadding(covered * ((layoutHeight.current || height) / height));
+    });
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
+    const show = Keyboard.addListener('keyboardDidShow', event => {
+      keyboardTop.current = event?.endCoordinates?.screenY ?? null;
+      fitKeyboard();
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      keyboardTop.current = null;
+      setKeyboardPadding(0);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [fitKeyboard]);
+
   const renderRow = ({item: row}) =>
     row.type === 'day' ? (
       <View style={{alignItems: 'center', marginVertical: 8}}>
@@ -113,23 +147,29 @@ export default function ConversationView({
     );
 
   return (
-    <KeyboardAvoidingView style={{flex: 1, minHeight: 0, backgroundColor: palette.background}} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={80}>
-      {header}
-      {loading ? (
-        <ActivityIndicator style={{marginTop: 24}} color={palette.primary} />
-      ) : (
-        <FlatList
-          ref={listRef}
-          data={rows}
-          keyExtractor={row => row.key}
-          renderItem={renderRow}
-          contentContainerStyle={{paddingVertical: 8, flexGrow: 1}}
-          onContentSizeChange={() => listRef.current?.scrollToEnd?.({animated: false})}
-          ListEmptyComponent={<Text style={{color: palette.muted, textAlign: 'center', marginTop: 32, paddingHorizontal: 16}}>{emptyText}</Text>}
-        />
-      )}
-      {footer}
-      <Composer palette={palette} placeholder={placeholder} disabled={!canSend} disabledText={disabledText} onSend={send} top={composerTop} onError={onError} />
-    </KeyboardAvoidingView>
+    <View ref={rootRef} onLayout={fitKeyboard} collapsable={false} style={{flex: 1, minHeight: 0}}>
+      <KeyboardAvoidingView
+        style={{flex: 1, minHeight: 0, backgroundColor: palette.background, paddingBottom: keyboardPadding}}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        keyboardVerticalOffset={80}>
+        {header}
+        {loading ? (
+          <ActivityIndicator style={{marginTop: 24}} color={palette.primary} />
+        ) : (
+          <FlatList
+            ref={listRef}
+            data={rows}
+            keyExtractor={row => row.key}
+            renderItem={renderRow}
+            contentContainerStyle={{paddingVertical: 8, flexGrow: 1}}
+            onLayout={() => keyboardTop.current !== null && listRef.current?.scrollToEnd?.({animated: false})}
+            onContentSizeChange={() => listRef.current?.scrollToEnd?.({animated: false})}
+            ListEmptyComponent={<Text style={{color: palette.muted, textAlign: 'center', marginTop: 32, paddingHorizontal: 16}}>{emptyText}</Text>}
+          />
+        )}
+        {footer}
+        <Composer palette={palette} placeholder={placeholder} disabled={!canSend} disabledText={disabledText} onSend={send} top={composerTop} onError={onError} />
+      </KeyboardAvoidingView>
+    </View>
   );
 }
