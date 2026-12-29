@@ -69,6 +69,20 @@ const personName = people => {
   return people.name || people.alias || '';
 };
 
+const ticketNumber = task => {
+  const id = Number(String(task?.id || task?.['@id'] || '').split('/').pop());
+  return id > 0 ? `#${id}` : '';
+};
+
+/** "#113 Título": the number people quote to each other comes first, so a long title never cuts it. */
+const ticketTitle = task => [ticketNumber(task), String(task?.name || '').trim()].filter(Boolean).join(' ');
+
+/** Board/list search: number (with or without #), title or customer. */
+const matchesSearch = (task, search) => {
+  const q = String(search || '').trim().toLowerCase();
+  return !q || `${ticketTitle(task)} ${personName(task?.client)}`.toLowerCase().includes(q);
+};
+
 const timeAgo = (value, now = Date.now()) => {
   const t = new Date(value || 0).getTime();
   if (!t) return '';
@@ -146,6 +160,7 @@ module.exports = {
   contractLabel,
   toItems,
   listRows,
+  matchesSearch,
   normalizeView,
   viewStorageKey,
   TRIAGE_COLUMN,
@@ -154,5 +169,7 @@ module.exports = {
   neighbourStatus,
   personName,
   stageLabel,
+  ticketNumber,
+  ticketTitle,
   timeAgo,
 };
