@@ -180,7 +180,7 @@ export default function TicketWorkspace({taskId, extra = null}) {
         <OptionPicker
           label="Responsável"
           value={idOf(task.taskFor) || ''}
-          options={[{value: '', label: 'Sem responsável'}, ...options.responders.map(p => ({value: p.id, label: p.alias || p.name}))]}
+          options={[{value: '', label: aiAttending(task, options.statuses) ? 'IA' : 'Sem responsável'}, ...options.responders.map(p => ({value: p.id, label: p.alias || p.name}))]}
           onChange={value => save({taskFor: value ? `/people/${value}` : null}, 'Responsável alterado')}
         />
         <OptionPicker

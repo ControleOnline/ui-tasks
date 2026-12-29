@@ -14,6 +14,7 @@ import {personName, REQUEST_TYPES, typeLabel} from '../../components/conversatio
 import useRequests from './useRequests';
 
 const {idOf} = require('./mcpChatUtils');
+const {ticketTitle} = require('../tickets/ticketUtils');
 
 const dateLabel = value => (value ? new Date(value).toLocaleDateString('pt-BR') : '');
 
@@ -68,7 +69,7 @@ export default function McpPage() {
                 style={{paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: palette.border, backgroundColor: active ? palette.chip : 'transparent'}}>
                 <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
                   <Text style={{color: palette.text, fontWeight: '600', flex: 1}} numberOfLines={1}>
-                    {item.name || `Solicitação #${id}`}
+                    {ticketTitle(item)}
                   </Text>
                   <Text style={{color: palette.muted, fontSize: 11, marginLeft: 6}}>{dateLabel(item.alterDate)}</Text>
                 </View>
@@ -93,7 +94,7 @@ export default function McpPage() {
           </TouchableOpacity>
         ) : null}
         <Text style={{color: palette.text, fontWeight: '700', fontSize: 16, flex: 1}} numberOfLines={1}>
-          {r.draftType ? `Nova solicitação · ${typeLabel(r.draftType)}` : task?.name || 'Solicitação'}
+          {r.draftType ? `Nova solicitação · ${typeLabel(r.draftType)}` : ticketTitle(task) || 'Solicitação'}
         </Text>
       </View>
       {task ? (
