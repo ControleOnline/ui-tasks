@@ -6,7 +6,7 @@
   "license": "MIT",
   "main": "src/index.js",
   "scripts": {
-    "test": "node --test src/tests/react/pages/tickets/ticketUtils.test.js src/tests/react/pages/mcp/mcpChatUtils.test.js src/tests/react/components/conversation/formatText.test.js"
+    "test": "node --test src/tests/react/pages/tickets/ticketUtils.test.js src/tests/react/pages/mcp/mcpChatUtils.test.js src/tests/react/components/conversation/formatText.test.js src/tests/react/utils/aiInstructions.test.js src/tests/react/pages/settings/aiPhotoTexts.test.js"
   },
   "repository": {
     "type": "git",
