@@ -1,7 +1,7 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 
-const {aiAttending, buildColumns, contractLabel, listRows, neighbourStatus, normalizeView, personName, stageLabel, timeAgo, viewStorageKey} = require('../../../../react/pages/tickets/ticketUtils');
+const {aiAttending, buildColumns, contractLabel, listRows, matchesSearch, neighbourStatus, normalizeView, personName, stageLabel, ticketTitle, timeAgo, viewStorageKey} = require('../../../../react/pages/tickets/ticketUtils');
 
 const statuses = [
   {'@id': '/statuses/30', status: 'ganho', realStatus: 'closed'},
@@ -97,4 +97,13 @@ test('stageLabel translates the default stages and keeps custom names', () => {
   assert.equal(stageLabel('Triagem IA'), 'Triagem IA');
   assert.equal(stageLabel('constructor'), 'constructor');
   assert.equal(stageLabel(null), '');
+});
+
+test('the number leads the title and the search finds it with or without # (ui-tasks#14)', () => {
+  const task = {'@id': '/tasks/113', name: 'Como contratar', client: {name: 'Leandro'}};
+  assert.equal(ticketTitle(task), '#113 Como contratar');
+  assert.equal(ticketTitle({id: 7, name: ''}), '#7');
+  assert.equal(ticketTitle({name: 'Sem id'}), 'Sem id');
+  for (const q of ['113', '#113', ' #113 ', 'contratar', 'LEANDRO', '', null]) assert.equal(matchesSearch(task, q), true, String(q));
+  for (const q of ['114', '#13', 'maria']) assert.equal(matchesSearch(task, q), false, q);
 });

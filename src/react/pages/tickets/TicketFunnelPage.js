@@ -18,7 +18,7 @@ import {assignAi, fetchStatuses, fetchTickets, fetchTriage, moveTicket} from './
 import useTicketStyles from './tickets.styles';
 
 const {idOf, conversationChannel} = require('../mcp/mcpChatUtils');
-const {aiAttending, TICKET_TYPES, buildColumns, listRows, neighbourStatus, normalizeView, personName, stageLabel, timeAgo, viewStorageKey} = require('./ticketUtils');
+const {aiAttending, TICKET_TYPES, buildColumns, listRows, matchesSearch, neighbourStatus, normalizeView, personName, stageLabel, ticketTitle, timeAgo, viewStorageKey} = require('./ticketUtils');
 
 const CHANNEL_LABELS = {whatsapp: 'WhatsApp', email: 'E-mail', web: 'Site'};
 
@@ -54,7 +54,7 @@ const TicketCard = ({task, columns, onMove, onAssign, onOpen, onEdit}) => {
   const next = neighbourStatus(columns, task, 1);
   return (
     <TouchableOpacity style={styles.card} onPress={() => onOpen(task)}>
-      <Text style={styles.cardTitle} numberOfLines={compact ? 3 : 2}>{task.name || `#${idOf(task)}`}</Text>
+      <Text style={styles.cardTitle} numberOfLines={compact ? 3 : 2}>{ticketTitle(task)}</Text>
       <Text style={styles.cardMeta} numberOfLines={compact ? 2 : 1}>
         {[personName(task.client), timeAgo(task.alterDate)].filter(Boolean).join(' · ')}
       </Text>
@@ -75,7 +75,7 @@ const TicketRow = ({row, onOpen, onAssign, onEdit}) => {
   return (
     <TouchableOpacity style={styles.row} onPress={() => onOpen(task)}>
       <View style={styles.rowMain}>
-        <Text style={styles.cardTitle} numberOfLines={compact ? 3 : 1}>{task.name || `#${idOf(task)}`}</Text>
+        <Text style={styles.cardTitle} numberOfLines={compact ? 3 : 1}>{ticketTitle(task)}</Text>
         <Text style={styles.cardMeta} numberOfLines={compact ? 2 : 1}>
           {[personName(task.client), timeAgo(task.alterDate)].filter(Boolean).join(' · ')}
         </Text>
@@ -145,8 +145,7 @@ export default function TicketFunnelPage({type = 'relationship', initialView = '
   };
 
   const columns = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const match = t => !q || `${t.name || ''} ${personName(t.client)}`.toLowerCase().includes(q);
+    const match = t => matchesSearch(t, search);
     return buildColumns(statuses, tickets.filter(match), triage.filter(match));
   }, [statuses, tickets, triage, search]);
   const rows = useMemo(() => listRows(columns, stage), [columns, stage]);
@@ -200,7 +199,7 @@ export default function TicketFunnelPage({type = 'relationship', initialView = '
     </TouchableOpacity>
   ) : null;
   const searchInput = (
-    <TextInput style={styles.search} value={search} onChangeText={setSearch} placeholder="Buscar cliente ou título" placeholderTextColor={palette.placeholder} />
+    <TextInput style={styles.search} value={search} onChangeText={setSearch} placeholder="Buscar cliente, título ou número" placeholderTextColor={palette.placeholder} />
   );
   // Phones show the default stages in Portuguese; wider screens keep the registered name.
   const titleOf = column => (compact ? stageLabel(column.title) : column.title);
