@@ -1,18 +1,13 @@
 {
-  "version": "1.1.67",
+  "version": "1.1.69",
   "rc": 1,
-  "branch": "rc/1.1.67-rc.1",
-  "baseMaster": "ee9da9f39ebb1fea74e8e25b223bdda0525087f1",
-  "baseTag": "v1.1.66",
-  "tasks": [
-    7
-  ],
+  "branch": "rc/1.1.69-rc.1",
+  "baseMaster": "032f42466dff5bb95c5cd8713ad221474bb5903c",
+  "tasks": [12, 14],
+  "coveredIssues": ["ControleOnline/ui-tasks#12", "ControleOnline/ui-tasks#14"],
   "taskRepository": "ControleOnline/ui-tasks",
   "frozen": true,
-  "repositories": {
-    "ControleOnline/ui-tasks": "66de21074a528a7baa7251fa57465b3d5ffba51b"
-  },
-  "sources": {
-    "task-7": "e40ab7d78ee900823bf5098df5a55033d14271c6"
-  }
+  "repositories": {"ControleOnline/ui-tasks": "8f1676a511c47c837bdfe3b456305316b4a260fa"},
+  "sources": {"dev": "fe74882a6450ccee75017ca2df65b9597ee257fe"},
+  "validation": "master 1.1.67 + dev, que só tem #12 (já em produção pela 1.1.68 do npm) e #14 (número do chamado). npm test passou."
 }
